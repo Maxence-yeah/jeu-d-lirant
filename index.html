@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Survie Délirante</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- ACCUEIL -->
+    <section id="screen-home" class="screen active">
+      <div class="bg-particles"></div>
+      <div class="home-content">
+        <div class="logo-area">
+          <div class="logo-icon">🐻🛴</div>
+          <h1>Survie<br><span>Délirante</span></h1>
+          <p class="tagline">Survivez à des catastrophes absurdes avec des objets totalement inutiles. Version multi-appareils.</p>
+        </div>
+        <div class="home-actions">
+          <button id="btn-create" class="btn btn-primary btn-lg">Créer un salon</button>
+          <button id="btn-join" class="btn btn-secondary btn-lg">Rejoindre un salon</button>
+          <p class="hint">Code à 4 lettres • Lien partageable entre potes</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- REJOINDRE -->
+    <section id="screen-join" class="screen">
+      <div class="screen-header">
+        <button id="btn-back-from-join" class="btn btn-ghost btn-sm">← Retour</button>
+      </div>
+      <div class="join-content">
+        <h2>Rejoindre un salon</h2>
+        <input type="text" id="join-code-input" placeholder="Code à 4 lettres" maxlength="4" autocomplete="off" class="code-input" autocapitalize="characters">
+        <input type="text" id="join-name-input" placeholder="Ton prénom / pseudo" maxlength="16" autocomplete="off">
+        <button id="btn-join-confirm" class="btn btn-primary btn-lg">Entrer dans le salon</button>
+        <p id="join-error" class="error-msg"></p>
+      </div>
+    </section>
+
+    <!-- LOBBY -->
+    <section id="screen-lobby" class="screen">
+      <div class="screen-header">
+        <div class="room-code-display">
+          <span class="label">Code salon</span>
+          <span id="room-code" class="code">XXXX</span>
+        </div>
+        <button id="btn-copy-link" class="btn btn-ghost btn-sm">Copier le lien</button>
+      </div>
+      <div class="lobby-content">
+        <div id="share-box" class="share-box">
+          <p>Envoie ce lien à tes potes :</p>
+          <div class="share-link" id="share-link-text"></div>
+        </div>
+        <h2>Joueurs dans le salon</h2>
+        <ul id="player-list" class="player-list"></ul>
+        <p id="lobby-hint" class="hint">Minimum 3 joueurs pour lancer</p>
+        <p id="lobby-status" class="status-msg"></p>
+        <button id="btn-start-game" class="btn btn-primary btn-lg" disabled style="display:none">Lancer la catastrophe</button>
+        <p id="waiting-host" class="hint" style="display:none">En attente que l'hôte lance la partie...</p>
+      </div>
+    </section>
+
+    <!-- CATASTROPHE (tous) -->
+    <section id="screen-catastrophe" class="screen">
+      <div class="catastrophe-content">
+        <div class="phase-badge">CATASTROPHE</div>
+        <h2 id="catastrophe-text" class="catastrophe-text"></h2>
+        <p class="sub">Chacun a <strong>1 min 30</strong> pour écrire comment il survit avec ses 3 objets inutiles.</p>
+        <div id="catastrophe-players" class="mini-players"></div>
+        <p id="catastrophe-countdown" class="hint">La phase d'écriture démarre dans quelques secondes...</p>
+      </div>
+    </section>
+
+    <!-- ÉCRITURE (tous en parallèle) -->
+    <section id="screen-writing" class="screen">
+      <div class="catastrophe-sticky" id="catastrophe-sticky">
+        <span class="sticky-label">CATASTROPHE</span>
+        <span id="catastrophe-sticky-text"></span>
+      </div>
+      <div class="writing-header">
+        <div class="player-turn">
+          À toi de jouer, <span id="current-player-name"></span>
+        </div>
+        <div id="timer" class="timer">90</div>
+      </div>
+      <div class="writing-content">
+        <div class="objects-card">
+          <h3>Tes 3 objets inutiles</h3>
+          <ul id="objects-list" class="objects-list"></ul>
+        </div>
+        <div class="answer-area">
+          <label for="answer-input">Comment tu survis avec ça ?</label>
+          <textarea id="answer-input" placeholder="Décris ton plan de survie le plus délirant possible..." maxlength="500" rows="5"></textarea>
+          <div class="char-count"><span id="char-count">0</span>/500</div>
+        </div>
+        <button id="btn-submit-answer" class="btn btn-primary btn-lg">Envoyer mon plan</button>
+        <p id="submitted-msg" class="status-msg" style="display:none">Plan envoyé ✓ En attente des autres...</p>
+      </div>
+    </section>
+
+    <!-- ATTENTE DES RÉPONSES -->
+    <section id="screen-waiting-answers" class="screen">
+      <div class="waiting-content">
+        <div class="spinner">🌀</div>
+        <h2>En attente des plans de survie...</h2>
+        <ul id="waiting-list" class="waiting-list"></ul>
+      </div>
+    </section>
+
+    <!-- JUGEMENT IA -->
+    <section id="screen-judgment" class="screen">
+      <div class="judgment-content">
+        <div class="phase-badge ai">IA EN COURS...</div>
+        <h2>L'IA lit tous les plans d'un coup</h2>
+        <div id="judgment-progress" class="judgment-progress">
+          <div class="bar"></div>
+        </div>
+        <p class="sub">Analyse des stratégies absurdes... éliminations en préparation...</p>
+      </div>
+    </section>
+
+    <!-- RÉSULTATS -->
+    <section id="screen-results" class="screen">
+      <div class="results-content">
+        <div class="phase-badge results">RÉSULTATS</div>
+        <h2>Verdict de l'IA</h2>
+        <div id="eliminated-list" class="eliminated-list"></div>
+        <div id="survivors-list" class="survivors-list"></div>
+        <div class="scores-summary">
+          <h3>Classement</h3>
+          <ul id="scoreboard"></ul>
+        </div>
+        <div class="results-actions">
+          <button id="btn-next-round" class="btn btn-primary btn-lg" style="display:none">Nouvelle catastrophe</button>
+          <button id="btn-end-game" class="btn btn-ghost" style="display:none">Terminer la partie</button>
+          <p id="results-waiting" class="hint" style="display:none">En attente de l'hôte pour la suite...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FIN DE PARTIE -->
+    <section id="screen-end" class="screen">
+      <div class="end-content">
+        <h2>Partie terminée !</h2>
+        <div id="final-ranking" class="final-ranking"></div>
+        <button id="btn-restart" class="btn btn-primary btn-lg">Retour à l'accueil</button>
+      </div>
+    </section>
+
+    <!-- CONNEXION / ERREUR -->
+    <section id="screen-connecting" class="screen">
+      <div class="waiting-content">
+        <div class="spinner">📡</div>
+        <h2 id="connecting-text">Connexion au salon...</h2>
+        <p id="connecting-sub" class="hint"></p>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
